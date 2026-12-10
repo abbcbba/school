@@ -393,9 +393,12 @@ input { font: inherit; color: inherit; }
 #turn svg { width: 160px; height: 160px; }
 
 .picb { width: 36px; height: 36px; flex: none; border: 2px dashed var(--line) !important; border-radius: 8px; background: #fff !important; display: flex; align-items: center; justify-content: center; padding: 0 !important; }
+.ask .cpic { display: flex; align-items: center; justify-content: center; gap: 8px; } .cpic svg { width: 44px; height: 38px; }
+.lbl.need { color: #c0392b; }
 .picb svg { width: 34px; height: 32px; } .picb i { font-style: normal; color: var(--soft); font-size: 18px; }
 .picg { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 6px 0 4px; }
 .picg button { background: var(--card); border: 3px solid var(--line); border-radius: 12px; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; min-height: 78px; justify-content: center; }
+.picg .pgl { display: flex; align-items: center; justify-content: center; text-align: center; border-radius: 12px; background: #e3ecfa; color: #3d5a99; font-size: 16px; line-height: 1.25; padding: 2px; }
 .picg button.on { border-color: var(--acc); background: #fff6d6; } .picg svg { width: 64px; height: 54px; } .picg small { font-size: 13px; } .picg b { font-weight: 400; font-size: 15px; color: var(--soft); }
 #pieS.shine { animation: shine 1.2s ease-out; } @keyframes shine { 0% { filter: drop-shadow(0 0 0 #ffd84a); } 30% { filter: drop-shadow(0 0 18px #ffd84a) brightness(1.08); transform: rotate(8deg) scale(1.03); } 100% { filter: none; transform: none; } }
 .dypl { cursor: move; } .dyhint { font-size: 13px; color: var(--soft); margin-top: 4px; }
@@ -473,6 +476,7 @@ body.phone .sheet .row, body.phone #setup .row { flex-wrap: wrap; } body.phone .
 body.phone .dyleft { flex: none; } body.phone .dyright { width: auto; }
 body.phone .wkb { grid-template-columns: 92px repeat(7, minmax(0, 1fr)); gap: 3px; } body.phone .wkb .wn { font-size: 14px; } body.phone .wkb .wn small { font-size: 11px; } body.phone .wkb .wh { font-size: 14px; } body.phone .wkb .wh small { font-size: 10px; } body.phone .wkb .wc { border-radius: 9px; }
 body.phone .hpens { flex-wrap: wrap; } body.phone .hpens .hint { flex-basis: 100%; margin: 0; } body.phone .hpen { white-space: nowrap; }
+body.phone .picg { grid-template-columns: repeat(4, minmax(0, 1fr)); } body.phone .picg svg { width: 100%; max-width: 64px; }   
 body.phone .scene { height: 150px; }
 body.phone .row2 { flex: none; height: 270px; }
 body.phone .box.bk { width: 150px; }
@@ -708,14 +712,17 @@ const canCheck = s => TEST || s <= today();
 const evEnd = e => e.end && e.end > e.date ? e.end : e.date;
 const contOn = s => [...S.vac.filter(v => s > v.start && s < v.end).map(v => ({ name: v.name })), ...S.events.filter(e => s > e.date && s <= evEnd(e)).map(e => ({ name: e.name, k: diff(e.date, s) + 1 }))];
 const bdOn = s => S.events.find(e => /생일/.test(e.name) && e.date === s);
-const DECOS = [['cake', '생일 케이크'], ['family', '곰 가족'], ['family2', '곰 가족 2'], ['gift', '선물'], ['trip', '여행'], ['plane', '비행기'], ['bus', '버스'], ['train', '기차'], ['heart', '하트'], ['santa', '산타'], ['hanbok', '한복'], ['flower', '꽃'], ['balloon', '풍선'], ['adv', '대림 초']];
+const DECO_G = [['특별한 날', [['cake', '생일 케이크'], ['gift', '선물'], ['balloon', '풍선'], ['heart', '하트'], ['flower', '꽃'], ['santa', '산타'], ['hanbok', '한복'], ['adv', '대림 초']]],
+['가족 · 나들이', [['family', '곰 가족'], ['family2', '곰 가족 2'], ['trip', '여행'], ['plane', '비행기'], ['bus', '버스'], ['train', '기차']]],
+...[['생활', ['zz', 'meal', 'bath', 'rest']], ['공부', ['school', 'academy', 'homework', 'read']], ['놀이', ['play', 'sport', 'tv', 'pad', 'talk']]].map(([g, ks]) => [g, ks.map(k => PICS.find(x => x[0] === k))])];
+const DECOS = DECO_G.flatMap(g => g[1]);
 const advN = s => { const L = LIT[s], m = L && /^대림 제(\d)주일/.exec(L[0]); return m ? +m[1] : 0; };
 function decoOf(s) {
 if (S.deco && s in S.deco) return S.deco[s] ? { k: S.deco[s], n: (S.events.find(e => e.date === s) || {}).name || '' } : null;
 const e = S.events.find(e => e.date === s && (e.deco != null || /생일/.test(e.name))); if (e) return e.deco === '' ? null : { k: e.deco || 'cake', n: e.name };
 return advN(s) && S.lit !== false ? { k: 'adv', n: '', small: 1 } : null;
 }
-const decoSvg = (k, s, cls = '') => { const A = k === 'adv' ? ART.adv && ART.adv[advN(s) || 4] : ART.deco && ART.deco[k]; return A ? `<svg class="${cls}" viewBox="${A.vb}">${A.g}</svg>` : ''; };
+const decoSvg = (k, s, cls = '') => { const A = k === 'adv' ? ART.adv && ART.adv[advN(s) || 4] : ART.deco && ART.deco[k] || ART.apic && ART.apic[k] && { vb: '-95 -80 190 160', g: ART.apic[k] }; return A ? `<svg class="${cls}" viewBox="${A.vb}">${A.g}</svg>` : ''; };
 const evOn = s => [...S.vac.flatMap(v => [...(s === v.start ? [{ name: v.name }] : []), ...(s === v.end ? [{ name: '개학' }] : [])]), ...S.events.filter(e => e.date === s)];
 const stampSvg = (c, cls = 'stamp') => `<svg class="${cls}" viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="#fff" fill-opacity=".6" stroke="${c}" stroke-width="3"/><g fill="${c}"><circle cx="17" cy="19" r="7"/><circle cx="43" cy="19" r="7"/><circle cx="30" cy="33" r="16"/></g><g fill="#fff"><circle cx="24" cy="30" r="2.6"/><circle cx="36" cy="30" r="2.6"/><ellipse cx="30" cy="38" rx="6" ry="4.5"/></g><circle cx="30" cy="37" r="2.2" fill="${c}"/></svg>`;
 const stampOf = s => TH[themeOf(Math.max(0, idxOf(s)))].stamp;
@@ -987,14 +994,14 @@ const empty = x => !x.d.length && !x.m && !(x.bk && x.bk.length) && !x.ot && !x.
 function setLog(s, x) { if (empty(x)) delete S.log[s]; else S.log[s] = x; save(); render(); }
 function showPie() {
 const s = DAY, r = rec(s);
-if (BRUSH !== 'cut' && BRUSH !== 0 && (!BRUSH || !actOf(BRUSH))) BRUSH = S.acts[0] ? S.acts[0].id : null;
+if (BRUSH && BRUSH !== 'cut' && !actOf(BRUSH)) BRUSH = null;
 const hid = S.acts.filter(a => a.hide && a.id !== BRUSH).length;
 $('pop').innerHTML = `<div class="veil"><div class="sheet pies">
     <div class="shead"><button class="chev" data-a="pieback">&lt;</button><h2 class="j">${dayLabel(s)} 하루 계획표</h2><span style="width:52px"></span></div>
     <div class="pie"><div class="piel">${pieSvg(r.p, r.sp, { id: 'pieS', base: basePie(s) })}${canCheck(s) || r.ot ? `<button class="piebear" data-a="ootd" data-d="${s}" aria-label="오늘 옷">${r.ot ? '' : '<span class="obub j">오늘 입은 옷을<br>골라 볼래?</span>'}${ootdSvg(r.ot || OT0)}</button>` : ''}</div><div class="pier">
       <div class="ptools j"><button class="pb ${BRUSH === 0 ? 'on' : ''}" data-a="brush" data-i="0"><i style="background:#fff;border:2px dashed #aaa"></i>지우개</button><button class="pb cut ${BRUSH === 'cut' ? 'on' : ''}" data-a="brush" data-i="cut">${SCISSORS}가위 <small>30분</small></button></div>
       <div class="pscroll"><div class="tpls j"><b>틀</b>${(S.tpl || []).map(x => `<button class="tg" data-a="tplgo" data-i="${x.id}">${esc(x.name)}</button>`).join('')}<button class="tg" data-a="tplsave">${(S.tpl || []).length ? '틀 고치기' : '+ 이 계획표를 틀로'}</button></div>
-      <div class="lbl" style="margin-top:6px">활동을 고르고 원을 눌러 색칠해요 (쭉 그어도 돼요)</div>
+      <div class="lbl ${BRUSH === null ? 'need' : ''}" style="margin-top:6px">${BRUSH === null ? '먼저 아래에서 활동을 골라요' : '원을 눌러 색칠해요 (쭉 그어도 돼요)'}</div>
       ${ACT_G.map(([g, gn]) => { const as = S.acts.filter(a => actGroup(a) === g && (!a.hide || a.id === BRUSH)); return as.length ? `<div class="pgrp"><b class="j">${gn}</b><div class="pal j">${as.map(a => `<span class="pb ${BRUSH === a.id ? 'on' : ''}"><button class="pbc" style="background:${a.color}" data-a="colpick" data-t="acts" data-i="${a.id}" aria-label="색 고르기"></button><button data-a="brush" data-i="${a.id}">${esc(a.name)}</button></span>`).join('')}</div></div>` : ''; }).join('')}
       <div class="lbl">활동 더하기</div>${wordsHtml('act')}
       <div class="hint" style="text-align:left">연한 칸 = 반복 일정 · 위에 칠하면 진하게 바뀌어요<br>활동 그림 · 숨기기 = 설정 「활동」${hid ? ` · 숨긴 활동 ${hid}개` : ''}</div></div>
@@ -1014,6 +1021,7 @@ const h = i >> 1; x.sp = x.sp || []; x.p = x.p || Array(48).fill(0);
 if (x.sp.includes(h)) { x.sp = x.sp.filter(v => v !== h); x.p[h * 2 + 1] = x.p[h * 2]; } else x.sp.push(h);
 SND.cut(); setLog(DAY, x); redraw(rec(DAY)); return;
 }
+if (BRUSH === null) { toast('먼저 활동을 골라요'); SND.untick(); return; }
 const c0 = cellsOf(x, i)[0], v = (x.p || [])[c0] || 0; mode = BRUSH && v === BRUSH ? 0 : (BRUSH || 0); last = -1; paint(i);
 };
 el.onpointermove = e => { if (mode === null) return; const pts = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; for (const q of pts) paint(halfAt(q)); };
@@ -1318,7 +1326,7 @@ const s = el.dataset.d, e = el.dataset.e && S.events.find(x => x.id === el.datas
 const set = s ? (S.deco || {})[s] : e.deco, cur = set == null ? '*' : set, day = s || e.date;
 const pop = document.createElement('div'); pop.className = 'ask';
 pop.innerHTML = `<div style="width:min(640px,94vw)"><h3 class="j">${s ? dayLabel(s) : esc(e.name)} 꾸미기</h3><div class="hint">고른 그림이 달력 칸에 크게 나와요</div>
-    <div class="picg">${DECOS.map(([k, n]) => `<button class="${cur === k ? 'on' : ''}" data-a="decoset" data-k="${k}">${decoSvg(k, day)}<small class="j">${n}</small></button>`).join('')}<button class="${cur === '' ? 'on' : ''}" data-a="decoset" data-k=""><b class="j">그림<br>없음</b></button><button class="${cur === '*' ? 'on' : ''}" data-a="decoset" data-k="*"><b class="j">처음<br>대로</b></button></div></div>`;
+    <div class="picg"><button class="${cur === '*' ? 'on' : ''}" data-a="decoset" data-k="*"><b class="j">처음<br>대로</b></button><button class="${cur === '' ? 'on' : ''}" data-a="decoset" data-k=""><b class="j">그림<br>없음</b></button>${DECO_G.map(([g, L]) => `<div class="pgl j">${g.replace(/ (?=[^·]*$)/, '<br>')}</div>` + L.map(([k, n]) => `<button class="${cur === k ? 'on' : ''}" data-a="decoset" data-k="${k}">${decoSvg(k, day)}<small class="j">${n}</small></button>`).join('')).join('')}</div></div>`;
 document.body.appendChild(pop); SND.tap();
 }
 function tplAsk() {
@@ -1732,7 +1740,7 @@ tpldel: el => { S.tpl = (S.tpl || []).filter(x => x.id !== el.dataset.i); save()
 setok: () => { const pop = document.querySelector('.ask'), st = setOf(COLT && COLT.id); if (st && pop) { st.name = pop.querySelector('.stn').value.trim() || st.name; st.total = +pop.querySelector('.stt').value || 0; save(); } closeAsk(); showTower(); },
 setdel: () => { const st = COLT; if (st && Object.keys(S.log).some(d => bkOf(d).some(e => e.set === st.id))) { toast('이 전집으로 읽은 책이 있어서 못 지워요'); return; } S.sets = S.sets.filter(x => x !== st); save(); closeAsk(); showTower(); },
 wx: el => { const x = rec(DAY); x.w = x.w === el.dataset.k ? '' : el.dataset.k; SND.wx(); setLog(DAY, x); showDay(DAY); },
-pie: () => { SND.tap(); showPie(); guideStep(2); },
+pie: () => { BRUSH = null; SND.tap(); showPie(); guideStep(2); },
 diary: () => { SND.tap(); showDiary(); },
 keep: () => { SND.tap(); showKeep('diary'); },
 keeptower: () => { SND.tap(); showKeep('tower'); },
@@ -1765,7 +1773,7 @@ acthide: el => { const a = S.acts[+el.dataset.k]; if (a.hide) delete a.hide; els
 actg: el => { const a = S.acts[+el.dataset.k], i = ACT_G.findIndex(g => g[0] === actGroup(a)); a.g = ACT_G[(i + 1) % ACT_G.length][0]; SND.tap(); save(); reopen(); },
 close: (el, e) => { if (e.target !== el) return; $('pop').innerHTML = ''; DAY = null; setTimeout(guide, 0); if (PEND) { if (PEND.stamp) JUST = PEND.s; if (PEND.book) JUSTBOOK = PEND.s; PEND = null; render(); } },
 set: () => { CLEAR = 0; showSet(); },
-picpick: el => picPick(el.dataset.i),
+picpick: el => { closeAsk(); picPick(el.dataset.i); },
 picset: el => { COLT.pic = el.dataset.k; closeAsk(); save(); SND.wx(); if (DAY) showPie(); else showSet(); },
 csv: () => exportCsv(),
 habit: () => { SND.tap(); HED = false; showHabit(wkStart(today())); },
@@ -1801,7 +1809,7 @@ lookv: el => showCert(vacRange(S.vac.find(v => v.id === el.dataset.i))),
 mute: () => { SND.toggle(); render(); },
 addvac: () => { const t = today(); S.vac.push({ id: uid(), name: '여름방학', start: t, end: addDays(t, 30) }); toast('날짜를 골라 주세요'); SND.tap(); save(); render(); reopen(); },
 colpick: el => { const L = S[el.dataset.t], x = el.dataset.i ? L.find(v => v.id === el.dataset.i) : L[+el.dataset.k], pop = document.createElement('div'); pop.className = 'ask';
-pop.innerHTML = `<div><h3 class="j">${esc(x.name)} 색 고르기</h3><div class="pal16">${PALETTE.map(c => `<button style="background:${c}" class="${c === x.color ? 'on' : ''}" data-a="colset" data-c="${c}"></button>`).join('')}</div><button class="btn main j" data-a="askno">닫기</button></div>`;
+pop.innerHTML = `<div><h3 class="j">${esc(x.name)} 색 고르기</h3><div class="pal16">${PALETTE.map(c => `<button style="background:${c}" class="${c === x.color ? 'on' : ''}" data-a="colset" data-c="${c}"></button>`).join('')}</div>${el.dataset.t === 'acts' ? `<button class="btn j cpic" data-a="picpick" data-i="${x.id}">${picSvg(picOf(x))}<span>${picOf(x) ? '그림 바꾸기' : '그림 고르기'}</span></button>` : ''}<button class="btn main j" data-a="askno">닫기</button></div>`;
 COLT = x; document.body.appendChild(pop); SND.tap(); },
 colset: el => { COLT.color = el.dataset.c; const same = S.items.find(v => v.name === COLT.name && v !== COLT) || S.acts.find(v => v.name === COLT.name && v !== COLT); if (same) same.color = COLT.color; closeAsk(); save(); render(); SND.wx(); if (SETUP) showSetup(); else if (DAY) showPie(); else showSet(); },
 wd: el => { const x = S.items[+el.dataset.k], j = +el.dataset.j; x.days = x.days.includes(j) ? x.days.filter(v => v !== j) : x.days.concat(j).sort(); save(); render(); reopen(); },
