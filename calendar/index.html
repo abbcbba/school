@@ -70,7 +70,7 @@ body.phone .yms { grid-template-columns: repeat(3, 1fr); gap: 5px; } body.phone 
 
 .cell .bars { display: flex; flex-direction: column; gap: 2px; margin: 3px -6px 0; flex: none; position: relative; z-index: 3; }
 .evb { display: block; font-style: normal; height: 18px; line-height: 18px; font-size: 13px; padding: 0 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); font-family: -apple-system, 'Apple SD Gothic Neo', sans-serif; font-weight: 600; }
-.evb.s { margin-left: 4px; border-radius: 5px 0 0 5px; box-shadow: inset 3px 0 0 var(--bc); } .evb.e { margin-right: 4px; border-top-right-radius: 5px; border-bottom-right-radius: 5px; } .evb.s.e { border-radius: 5px; }
+.evb.s { margin-left: 4px; border-radius: 5px 0 0 5px; } .evb.e { margin-right: 4px; border-top-right-radius: 5px; border-bottom-right-radius: 5px; } .evb.s.e { border-radius: 5px; }
 .evb.gap { visibility: hidden; } .evb.more { color: var(--soft); font-weight: 400; padding-left: 6px; }
 .evb.hd { color: var(--sun); padding-left: 6px; } .evb.tm { padding-left: 6px; } .evb.tm::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--bc); margin-right: 4px; vertical-align: 1px; }
 .cell .hi { margin-left: auto; width: 26px; height: 26px; opacity: .9; flex: none; } .cell .hfl { font-style: normal; font-size: 21px; line-height: 26px; text-align: center; opacity: 1; }
@@ -491,7 +491,7 @@ body.phone .chev { width: 42px; height: 42px; font-size: 28px; }
 body.phone .wk { gap: 3px; } body.phone .grid { border-radius: 12px; } body.phone .wk div { font-size: 14px; padding: 0 0 2px; }
 body.phone .grid { flex: none; grid-template-rows: none !important; grid-auto-rows: 62px; }
 body.phone .cell { padding: 3px 3px 2px; } body.phone .cell .top { height: 20px; } body.phone .cell .n.tdy { width: 24px; height: 24px; margin: -2px 0 -2px -1px; }
-body.phone .cell .bars { margin: 1px -3px 0; gap: 1px; } body.phone .evb { height: 12px; line-height: 12px; font-size: 8.5px; padding: 0 2px; font-weight: 700; } body.phone .evb.s { margin-left: 2px; box-shadow: inset 2px 0 0 var(--bc); } body.phone .evb.e { margin-right: 2px; } body.phone .evb.tm::before { width: 5px; height: 5px; margin-right: 2px; }
+body.phone .cell .bars { margin: 1px -3px 0; gap: 1px; } body.phone .evb { height: 12px; line-height: 12px; font-size: 8.5px; padding: 0 2px; font-weight: 700; } body.phone .evb.s { margin-left: 2px; } body.phone .evb.e { margin-right: 2px; } body.phone .evb.tm::before { width: 5px; height: 5px; margin-right: 2px; }
 body.phone .cell .pg { height: 4px; width: 80%; } body.phone .cell .bdc { top: 21px; left: 1px; right: 1px; bottom: 1px; }
 body.phone .cell .n { font-size: 16px; } body.phone .cell .nx { font-size: 11px; }
 body.phone .cell .top { flex-wrap: nowrap; }
@@ -571,6 +571,8 @@ body.phone .cert .pics { flex-wrap: wrap; gap: 8px; } body.phone .cert .pics > s
 body.phone .htab th.hh { width: 34%; } body.phone .htab td.hn input { font-size: 14px; width: calc(100% - 24px); } body.phone .htab td.hn .x { width: 22px; }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+.fdmed .mdx { flex: none; border: 2px solid var(--line); border-radius: 999px; padding: 8px 12px; font-size: 16px; background: var(--card); color: #b23a5a; white-space: nowrap; } .fdmed .mdx[hidden] { display: none; }   
+.cell:has(.n.tdy) .bdc { top: 36px; } body.phone .cell:has(.n.tdy) .bdc { top: 27px; }   
 
 body.desk #turn { display: none !important; }
 body.desk .cell[data-d]:hover { box-shadow: inset 0 0 0 2px var(--acc); }
@@ -748,7 +750,7 @@ toggle() { mute = !mute; try { localStorage.setItem(MKEY, mute ? '1' : '0'); } c
 })();
 const defActs = () => W_ACT.map(([name, color], i) => ({ id: 'p' + i, name, color }));
 const W_HABIT = ['물 마시기', '이불 개기', '양치하기', '일찍 일어나기', '손 씻기', '정리하기', '줄넘기', '우유 마시기', '골고루 먹기', '스트레칭'];
-const defSets = () => [{ id: 's1', name: '곰곰 전집', total: 100 }];
+const defSets = () => [];
 const defHabits = () => ['물 마시기', '이불 개기', '양치하기'].map((n, i) => ({ id: 'h' + i, name: n }));
 const defEvents = () => [{ id: 'e1', name: '크리스마스', date: '2026-12-25' }, { id: 'e2', name: '설날', date: '2027-02-07' }];
 function fresh() {
@@ -779,6 +781,7 @@ if (!x.certShown || typeof x.certShown !== 'object') x.certShown = {};
 for (const d of defRoutines()) if (!x.items.some(it => it.id === d.id || it.name === d.name)) x.items.push(d);
 if (!x.habits) x.habits = defHabits(); if (!x.hm) x.hm = {}; if (!x.hrv) x.hrv = {}; if (!x.mtitle) x.mtitle = {};
 if (!x.sets) x.sets = defSets();
+x.sets = x.sets.filter(st => !(st.id === 's1' && st.name === '곰곰 전집' && !Object.values(x.log || {}).some(r => (r.bk || []).some(e => e.set === 's1'))));
 for (const d in x.log || {}) { const r = x.log[d]; if (r.bk) continue; const its = x.items.filter(it => /책|전집/.test(it.name) && (r.d || []).includes(it.id));
 if (its.length) r.bk = its.map(it => { const g = /전집/.test(it.name) ? 'set' : /영어/.test(it.name) ? 'en' : 'ko', e = { id: 'm' + d.replace(/-/g, '') + it.id, g, n: (r.bn && r.bn[g]) || 1, it: it.id }, tt = g === 'en' ? r.be : g === 'ko' ? r.b : ''; if (tt) e.t = tt; if (g === 'set') { e.set = x.sets[0] && x.sets[0].id; } return e; });
 delete r.b; delete r.be; delete r.bn; }
@@ -1159,7 +1162,7 @@ function showFood(s) {
 closeAsk(); const el = document.createElement('div'); el.className = 'ask fdask';
 el.innerHTML = `<div><button class="xclose" data-a="fdok">×</button><h3 class="j">${dayLabel(s, 1)} 메뉴 · 약</h3><div class="hint">네 가지까지 골라요 · 다시 누르면 빠져요</div>
     <div class="fdpick"></div><input class="note fdq" placeholder="찾기 (예: 랍스터) · 이모지를 바로 넣어도 돼요" aria-label="메뉴 찾기"><div class="fdsc"></div>
-    <div class="fdmed"><button class="mdtog j${rec(s).med ? ' on' : ''}" data-a="mdtog">💊 약 먹었어요</button><input class="note mdin" maxlength="10" value="${esc((rec(s).med || {}).n || '')}" placeholder="약 이름 (안 써도 돼요)" aria-label="약 이름"></div>
+    <div class="fdmed"><button class="mdtog j${rec(s).med ? ' on' : ''}" data-a="mdtog">💊 약 먹었어요</button><input class="note mdin" maxlength="10" value="${esc((rec(s).med || {}).n || '')}" placeholder="약 이름 (안 써도 돼요)" aria-label="약 이름"><button class="mdx j" data-a="mdx"${rec(s).med ? '' : ' hidden'}>× 지우기</button></div>
     <div class="acts"><button class="btn j fdclrb" data-a="fdclr">모두 빼기</button><button class="btn main j" data-a="fdok">다 골랐어요</button></div></div>`;
 const q = el.querySelector('.fdq'), btn = (e, n, on) => `<button class="${on ? 'on' : ''}" data-a="fdtog" data-e="${e}"><i>${e}</i><small>${esc(n)}</small></button>`;
 const draw = () => { const on = fdOf(s), v = q.value.trim(), E = emoOf(v, 4), R = E.length ? [] : foodFind(v);
@@ -1170,7 +1173,7 @@ el.querySelector('.fdsc').innerHTML = !v ? FOODS.map(([g, L]) => `<div class="lb
 : R.length ? `<div class="lbl j">찾은 것 ${R.length}</div><div class="fdg">${R.map(([e, n]) => btn(e, n, on.includes(e))).join('')}</div>`
 : `<div class="hint" style="margin-top:14px">「${esc(v)}」${josa(v, '은', '는')} 못 찾았어요 · 자판의 이모지(😀)를 눌러 바로 넣어도 돼요</div>`; };
 q.addEventListener('input', () => { if (!q.isComposing) draw(); }); q.addEventListener('compositionend', draw);
-const mn = el.querySelector('.mdin'); mn.addEventListener('input', () => { const x = rec(s), n = mn.value.trim(); if (n || x.med) { x.med = { n }; el.querySelector('.mdtog').classList.add('on'); } setLog(s, x); });
+const mn = el.querySelector('.mdin'); mn.addEventListener('input', () => { const x = rec(s), n = mn.value.trim(); if (n || x.med) { x.med = { n }; el.querySelector('.mdtog').classList.add('on'); el.querySelector('.mdx').hidden = false; } setLog(s, x); });
 el.dataset.d = s; el._draw = draw; document.body.appendChild(el); draw(); SND.tap();
 }
 let MSD = null, MSI = -1;
@@ -1902,6 +1905,7 @@ return `<svg id="gsv" class="${cls}" viewBox="0 0 ${G.W} ${G.H}">${g}${tip}</svg
 }
 function toast(t, ms = 2200) { document.querySelectorAll('.toast').forEach(x => x.remove()); const el = document.createElement('div'); el.className = 'toast j'; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), ms); return el; }
 let UNDO = null;
+function medUi(s) { const a = document.querySelector('.fdask'); if (!a || a.dataset.d !== s) return; const m = rec(s).med; a.querySelector('.mdtog').classList.toggle('on', !!m); a.querySelector('.mdin').value = (m && m.n) || ''; a.querySelector('.mdx').hidden = !m; }
 function undoToast(t, fn) { UNDO = fn; toast(t, 5000).insertAdjacentHTML('beforeend', '<button class="ub j" data-a="undo">되돌리기</button>'); }
 const devName = () => /iPhone|iPod/.test(navigator.userAgent) ? '아이폰' : IOS ? '아이패드' : /Android/.test(navigator.userAgent) ? '안드로이드' : '컴퓨터';
 function exportFile() {
@@ -2133,7 +2137,8 @@ fdtog: el => { const p = document.querySelector('.fdask'), s = p.dataset.d, x = 
 if (k >= 0) L.splice(k, 1); else { if (L.length >= 4) return toast('네 가지까지예요 · 하나를 빼고 골라요'); L.push(e); }
 if (L.length) x.fd = L; else delete x.fd; SND.tick(); setLog(s, x); const y = p.querySelector('.fdsc').scrollTop; p._draw(); p.querySelector('.fdsc').scrollTop = y; },
 fdclr: () => { const p = document.querySelector('.fdask'), s = p.dataset.d, x = rec(s); delete x.fd; setLog(s, x); SND.tap(); p._draw(); },
-mdtog: el => { const s = document.querySelector('.fdask').dataset.d, x = rec(s), mn = document.querySelector('.fdask .mdin'); if (x.med) { delete x.med; mn.value = ''; } else x.med = { n: mn.value.trim() }; el.classList.toggle('on', !!x.med); SND.tick(); setLog(s, x); },
+mdtog: el => { const s = document.querySelector('.fdask').dataset.d, x = rec(s), mn = document.querySelector('.fdask .mdin'); if (x.med) { delete x.med; mn.value = ''; } else x.med = { n: mn.value.trim() }; el.classList.toggle('on', !!x.med); document.querySelector('.fdask .mdx').hidden = !x.med; SND.tick(); setLog(s, x); },
+mdx: () => { const s = document.querySelector('.fdask').dataset.d, x = rec(s), old = x.med; if (!old) return; delete x.med; medUi(s); SND.tick(); setLog(s, x); undoToast('약 기록을 지웠어요', () => { const y = rec(s); y.med = old; setLog(s, y); medUi(s); }); },
 fdok: () => { closeAsk(); if (DAY) showDay(DAY); },
 evedit: el => showEv(el.dataset.i, null, DAY ? 'day' : 'set'),
 evnew: () => showEv(null, DAY, 'day'),
