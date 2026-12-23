@@ -174,7 +174,6 @@ body.book #body{grid-area:r;display:flex;background:var(--card);border-radius:0 
 body.book .mid{width:100%;align-self:flex-start}
 body.book #stage{border-radius:12px;width:100%;height:auto!important}
 body.book #ttl{margin-top:20px}
-body.book .tight #stage{width:68%}body.book .tight #ttl,body.book .tight #ltext{margin-top:12px}body.book .tight #ttl h3{font-size:30px}body.book .tight #ttl p{font-size:17px;margin-top:2px}
 body.book #ttl h3{font-size:36px}
 body.book #ttl p{font-size:19px;line-height:1.6;color:var(--soft);margin-top:6px}
 body.book #ltext{margin-top:20px}
@@ -802,8 +801,8 @@ function spread(i) {
   $('ttl').innerHTML = headOf(s);
   const mid = document.querySelector('.mid'), room = $('left').clientHeight - 52, over = () => b.scrollHeight > b.clientHeight + 1;
   const ks = S.size > 24 ? [1] : [1, .94, .88, .83, .78];
-  for (const [k, t] of [...ks.map(k => [k, 0]), ...ks.map(k => [k, 1])]) {
-    $('guide').style.setProperty('--size', S.size * k + 'px'); mid.classList.toggle('tight', !!t);
+  for (const k of ks) {
+    $('guide').style.setProperty('--size', S.size * k + 'px');
     L.hidden = false; L.innerHTML = ''; T.innerHTML = rest(s).map(lineOf).join(''); b.scrollTop = 0;
     while (T.children.length > 1 && over()) { const e = T.firstElementChild; L.append(e); if (mid.offsetHeight > room) { T.prepend(e); break; } }
     if (!over()) break;
