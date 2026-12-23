@@ -125,7 +125,7 @@ u{text-decoration-color:#B4392C;text-decoration-thickness:2px;text-underline-off
 .s-join .pp,.s-sit .pp,.s-sit .pchair,.s-host .pl,.s-host .lh,.s-cup .pl,.s-cup .lc{opacity:1}
 .s-join .pu,.s-sit .pu,.s-host .pu,.s-cup .pu,.s-cup .cup0,.s-host .host0{opacity:0}
 .s-sit .pbody{transform:translateY(20px)}.p-bow.v-kneel .pbody{transform:translateY(12px)}
-.rd,.rp,.ap{transition:opacity .3s}.rd,.rp{opacity:0;pointer-events:none}.at-r .rd,.at-p .rp{opacity:1}.at-p .ap{opacity:0;pointer-events:none}
+.rd,.rp,.ap{transition:opacity .3s}.rd,.rp{opacity:0;pointer-events:none}.at-r .rd.r0,.at-r1 .rd.r1,.at-r2 .rd.r2,.at-p .rp{opacity:1}.at-p .ap{opacity:0;pointer-events:none}
 .strike{transform-box:view-box;transform-origin:-19px -38px;transform:rotate(26deg)}
 .ringing .strike{animation:st 1.9s ease-in 2}.once .strike,.once .ding{animation-iteration-count:1!important}
 @keyframes st{0%{transform:rotate(26deg)}7%{transform:rotate(0)}12%{transform:rotate(14deg)}25%,100%{transform:rotate(26deg)}}
@@ -394,7 +394,14 @@ function holyGom(o = {}) {
   if (k === 'boy') g += `<path d="M-6,-116 Q-7,-127 2,-126 Q-1,-122 3,-119 Q6,-126 12,-122 Q7,-120 7,-115Z" fill="#8A6A4A" stroke="${L}" stroke-width="1.8" stroke-linejoin="round"/>`;
   return g + (A.paws || '') + `</g>`;
 }
-const drawGom = o => o.fit !== undefined ? modGom(0, 0, o) : o.han ? hanbokGom(0, 0, Object.assign({ c: o.han }, o)) : o.chi !== undefined ? chimaGom(0, 0, Object.assign({ k: o.chi }, o)) : holyGom(o);
+const FAM = { gran: ['#C77B9A', '#5A4A78', '#6E4A4A'], sis: ['#F28AA8', '#4A6AB0', '#E2483C'] };
+function famGom(o) {
+  const [top, leg, shoe] = FAM[o.fam], S = `stroke="${G_OUT}" stroke-width="${G_SW}"`, A = gomArms(o.arms || 'down', top, G_TAN, 0);
+  return `<g><ellipse cx="0" cy="2" rx="26" ry="6" fill="rgba(0,0,0,.15)"/>` + [-21, 4].map(x => `<rect x="${x}" y="-36" width="17" height="36" rx="8" fill="${leg}" ${S}/><rect x="${x}" y="-9" width="17" height="9" rx="4" fill="${shoe}" ${S}/>`).join('') + A.back
+    + `<rect x="-24" y="-74" width="48" height="44" rx="12" fill="${top}" ${S}/><path d="M0,-74 V-31" stroke="${G_OUT}" stroke-width="1.6"/><path d="M-8,-75 L0,-62 L8,-75" fill="#FBF6EA" stroke="${G_OUT}" stroke-width="1.4" stroke-linejoin="round"/>` + [-58, -48, -38].map(y => `<circle cx="3.6" cy="${y}" r="1.7" fill="#FBF6EA"/>`).join('')
+    + A.front + gomHead(o) + gomFace(o) + `</g>`;
+}
+const drawGom = o => o.fam ? famGom(o) : o.fit !== undefined ? modGom(0, 0, o) : o.han ? hanbokGom(0, 0, Object.assign({ c: o.han }, o)) : o.chi !== undefined ? chimaGom(0, 0, Object.assign({ k: o.chi }, o)) : holyGom(o);
 const bear = (o, cls = '') => `<svg class="${cls}" viewBox="-58 -140 116 150" aria-hidden="true">${drawGom(o)}</svg>`;
 const face = o => `<svg class="face" viewBox="-38 -128 76 76" aria-hidden="true"><g>${drawGom(Object.assign({ shadow: false, arms: 'down' }, o))}</g></svg>`;
 const ST = c => `stroke="${G_OUT}" stroke-width="${c || 2.4}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -461,7 +468,7 @@ function chapel(got, se) {
   g += `<rect y="222" width="960" height="228" fill="#EDE6DA"/><path d="M0,222 H960" stroke="#B9A582" stroke-width="3"/><path d="M196,262 H764 V272 H196Z M172,272 H788 V284 H172Z" fill="#DDD3C2" stroke="#B9A582" stroke-width="2"/>`;
   g += hit('wall', 436, 4, 88, 86, `<path d="M480,10 V88 M446,34 H514" stroke="#5A2E22" stroke-width="17" stroke-linecap="square"/><path d="M480,10 V88 M446,34 H514" stroke="#8A4632" stroke-width="12" stroke-linecap="square"/>`, '십자가');
   g += hit('taber', 676, 96, 66, 140, `<path d="M684,170 h50 v62 h-50Z" fill="#CFC9BE" ${ST(2.2)}/><rect x="680" y="126" width="58" height="44" rx="4" fill="${GOLD}" ${ST(2.4)}/><path d="M676,126 h66 l-8,-9 h-50Z" fill="#E0A12A" ${ST(2.2)}/>${crossP(709, 147, 1.6, '#FFF6D8')}${crossP(709, 106, 1.5, '#8A5A3A')}`, '감실');
-  g += `<g class="ap">` + hit('priest', 425, 88, 110, 70, `<g class="pchair"><path d="M436,190 V128 Q436,96 480,96 Q524,96 524,128 V190Z" fill="#8E4B3A" ${ST()}/><path d="M446,190 V131 Q446,106 480,106 Q514,106 514,131 V190Z" fill="#B5473F"/></g><g class="pbody"><g class="pu">${put(480, 224, 1.06, { k: 'priest', arms: 'up' })}</g><g class="pp">${put(480, 224, 1.06, { k: 'priest' })}</g></g><g class="pl"><g transform="translate(480 224) scale(1.06)">${holyGom({ k: 'priest', arms: 'lift' })}<g class="lh"><circle cx="0" cy="-154" r="21" fill="#FFF3C4" opacity=".85"/><circle cx="0" cy="-154" r="13" fill="#FFFDF4" ${ST(2)}/>${crossP(0, -154.5, 1, '#C9A765')}</g><g class="lc"><circle cx="0" cy="-158" r="25" fill="#FFF3C4" opacity=".85"/><path d="M-13,-178 h26 q0,17 -10,19 v8 l8,6 h-22 l8,-6 v-8 q-10,-2 -10,-19Z" fill="${GOLD}" ${ST(2)}/></g></g></g>`, '신부님 곰') + `</g><g class="rd">${put(120, 219, .92, { fit: 't' })}</g><g class="rp">${put(120, 219, .92, { k: 'priest' })}</g>`;
+  g += `<g class="ap">` + hit('priest', 425, 88, 110, 70, `<g class="pchair"><path d="M436,190 V128 Q436,96 480,96 Q524,96 524,128 V190Z" fill="#8E4B3A" ${ST()}/><path d="M446,190 V131 Q446,106 480,106 Q514,106 514,131 V190Z" fill="#B5473F"/></g><g class="pbody"><g class="pu">${put(480, 224, 1.06, { k: 'priest', arms: 'up' })}</g><g class="pp">${put(480, 224, 1.06, { k: 'priest' })}</g></g><g class="pl"><g transform="translate(480 224) scale(1.06)">${holyGom({ k: 'priest', arms: 'lift' })}<g class="lh"><circle cx="0" cy="-154" r="21" fill="#FFF3C4" opacity=".85"/><circle cx="0" cy="-154" r="13" fill="#FFFDF4" ${ST(2)}/>${crossP(0, -154.5, 1, '#C9A765')}</g><g class="lc"><circle cx="0" cy="-158" r="25" fill="#FFF3C4" opacity=".85"/><path d="M-13,-178 h26 q0,17 -10,19 v8 l8,6 h-22 l8,-6 v-8 q-10,-2 -10,-19Z" fill="${GOLD}" ${ST(2)}/></g></g></g>`, '신부님 곰') + `</g><g class="rd r0">${put(120, 219, .92, { fit: 't' })}</g><g class="rd r1">${put(120, 219, .92, { fam: 'gran' })}</g><g class="rd r2">${put(120, 219, .88, { fam: 'sis' })}</g><g class="rp">${put(120, 219, .92, { k: 'priest' })}</g>`;
   g += hit('bell', 222, 170, 136, 104, server(322, 266, .84), '종 치는 복사') + hit('server', 608, 158, 60, 112, server2(638, 266, .84), '복사');
   g += hit('altar', 360, 184, 240, 80, `<path d="M368,194 H592 L574,264 H386Z" fill="#BE7F4C" ${ST()}/><path d="M384,214 H576 M382,232 H578" stroke="#A9683A" stroke-width="1.6" opacity=".6"/><path d="M360,184 H600 V200 H592 L590,216 L582,200 H378 L370,216 L368,200 H360Z" fill="${CREAM}" ${ST()}/>`, '제대');
   g += se.k === 'xmas' ? hit('crib', 386, 200, 188, 68, crib(), '구유') : bouquet(se.k);
@@ -625,7 +632,7 @@ function ring(two) { clearTimeout(bellT); const c = $('scene').classList; c.remo
 const has = r => rows.findIndex(x => r.test(x));
 function act() {
   const t = now, past = r => { const i = has(r); return i >= 0 && row > i; }, on = r => { const i = has(r); return i >= 0 && row === i; }, from = r => { const i = has(r); return i >= 0 && row >= i; };
-  let p = isIn(SIT, t) || (isIn(['본기도'], t) && rows.length && row >= rows.length) ? 'sit' : 'stand', v = isIn(KNEEL, t) ? 'kneel' : p, x = isIn(['제1독서', '화답송', '제2독서'], t) ? ' at-r' : isIn(['복음', '강론'], t) ? ' at-p' : '', bell = 0;
+  let p = isIn(SIT, t) || (isIn(['본기도'], t) && rows.length && row >= rows.length) ? 'sit' : 'stand', v = isIn(KNEEL, t) ? 'kneel' : p, x = isIn(['제1독서'], t) ? ' at-r1' : isIn(['제2독서'], t) ? ' at-r2' : isIn(['화답송'], t) ? ' at-r' : isIn(['복음', '강론'], t) ? ' at-p' : '', bell = 0;
   if (isIn(['예물 준비 기도'], t)) {
     v = 'stand'; const w = has(/이 술을/);
     if (w >= 0 && row >= w - 2 && row <= w + 1) v = 'gift';
