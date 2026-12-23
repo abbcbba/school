@@ -101,9 +101,20 @@ u{text-decoration-color:#B4392C;text-decoration-thickness:2px;text-underline-off
 .mine{flex-direction:row-reverse}
 .mine .bub{background:var(--us);border-radius:16px 4px 16px 16px;font-size:var(--size);color:var(--ink);font-weight:600}
 .mine .who{font-weight:400}
-.foot{display:flex;justify-content:space-between;gap:10px;flex:none}
+.foot{position:relative;display:flex;justify-content:space-between;gap:10px;flex:none}
 .foot .btn{min-width:108px}
 #text .none{color:var(--soft);text-align:center}
+#langs{position:absolute;left:50%;top:0;transform:translateX(-50%);display:flex;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+#langs button{min-width:56px;height:46px;padding:0 10px;color:var(--soft);white-space:nowrap}
+#langs button+button{border-left:1px solid var(--line)}
+#langs button[aria-pressed=true]{background:var(--us);color:var(--ink);font-weight:600}
+body.phone #langs button{min-width:46px;padding:0 6px}body.phone .foot .btn{min-width:84px;padding:4px 10px}
+@media (max-width:360px){.foot .btn .ic{display:none}body.phone .foot .btn{min-width:58px}}
+.gp{display:block}.gp+.gp{margin-top:12px}.gp .en{border:0;margin-top:2px;padding-top:0}
+.en,.rw[lang=en]{font-family:-apple-system,"Helvetica Neue",Arial,var(--sans)}
+.en{display:block;margin-top:7px;padding-top:7px;border-top:1px solid #E0D0AE;font-size:.82em;line-height:1.5;font-weight:400;color:#3F5B73}.en>span{display:block}
+.ko .rw{opacity:.78;font-weight:400;font-size:.88em}
+.cr{flex:1;padding-left:54px;font-size:13px;line-height:1.5;color:var(--soft)}
 #more{align-self:center;margin-left:auto;color:var(--soft);font-size:15px}
 .flame{transform-box:fill-box;transform-origin:50% 100%;animation:fl 1.6s ease-in-out infinite alternate}
 @keyframes fl{from{transform:scale(1) rotate(-3deg)}to{transform:scale(.94,1.1) rotate(3deg)}}
@@ -188,7 +199,7 @@ body.book .mine .bub{background:var(--us);padding:9px 16px 12px}
   <div class="top"><button class="rb" data-a="home" aria-label="미사 순서로" data-ic="left"></button><div><p id="where"></p><h2 id="now"></h2></div><button class="rb" data-a="size" aria-label="글자 크기 바꾸기">가</button></div>
   <div id="left"><div class="mid"><div id="stage" data-a="zoom"><button class="zb" data-a="zoom" aria-label="그림 크게 보기" data-ic="big"></button></div><div id="ttl"></div><div id="ltext"></div></div></div>
   <div class="scroll" id="body"><div id="text"></div></div>
-  <div class="foot"><button class="btn" data-a="go" data-v="-1" id="prev"><i data-ic="left"></i>이전</button><span id="more" hidden>오른쪽 글이 아래로 이어집니다</span><button class="btn" data-a="go" data-v="1" id="next">다음<i data-ic="right"></i></button></div>
+  <div class="foot"><button class="btn" data-a="go" data-v="-1" id="prev"><i data-ic="left"></i>이전</button><div id="langs" role="group" aria-label="보는 글" hidden><button data-a="lang" data-v="ko">한글</button><button data-a="lang" data-v="both">한영</button><button data-a="lang" data-v="en">영어</button></div><span id="more" hidden>오른쪽 글이 아래로 이어집니다</span><button class="btn" data-a="go" data-v="1" id="next">다음<i data-ic="right"></i></button></div>
 </section>
 <div id="big" tabindex="-1" style="outline:none" role="dialog" aria-modal="true" aria-label="크게 본 그림" hidden>
   <div id="bigpan"><div id="bigpic"></div></div>
@@ -201,7 +212,7 @@ body.book .mine .bub{background:var(--us);padding:9px 16px 12px}
 </div></div>
 <div class="ov" id="sheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh">
   <div class="top"><h2 id="sh">기도문 넣기</h2><button class="rb" data-a="close" aria-label="닫기" data-ic="x"></button></div>
-  <p>미사 순서대로 적은 txt 파일을 고르세요. 글은 이 기기에만 저장됩니다.</p>
+  <p>미사 순서대로 적은 txt 파일을 고르세요. 글은 이 기기에만 저장됩니다. 제목이 같은 영어 txt도 넣으면 한글, 한영, 영어로 바꿔 볼 수 있습니다.</p>
   <div class="row"><label class="btn main file">txt 고르기<input id="file" type="file" accept=".txt,text/plain" multiple></label></div>
   <p id="msg" role="status"></p>
   <h3>직접 붙여넣기</h3>
@@ -543,7 +554,7 @@ const sunOf = d => plus(d, -d.getDay());
 const $ = id => document.getElementById(id);
 const KEY = 'prayer-practice-v1';
 const MINE = ['신자', '신자들', '교우', '교우들', '회중', '다함께', '다 함께', '모두', '모두 함께', '사제와 신자', '함께', '나'];
-let S = { docs: {}, size: 24, mute: false, cons: 'bow' };
+let S = { docs: {}, size: 24, mute: false, cons: 'bow', lang: 'both' };
 let list = [], at = 0;
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.docs) S = Object.assign(S, s); } catch (e) {}
 const IC = {
@@ -693,7 +704,28 @@ function calendar(y) {
 const churchYear = () => { const d = new Date(), Y = d.getFullYear(); return d >= adventOf(Y) ? Y + 1 : Y; };
 const ALL = [...Array(25).keys()];
 const only = id => ['home', 'guide'].forEach(x => { $(x).hidden = x !== id; });
-const load = () => { list = Object.entries(S.docs).flatMap(([n, t]) => parse(n, t)); return list.length > 0; };
+// 영어 글인지: 제목과 이름표를 뺀 본문에 로마자가 한글보다 많으면 영어
+const isEn = t => { const b = t.replace(/^\s*#.*$/gm, '').replace(/^\s*[가-힣 ]{1,6}[:：]/gm, ''); return (b.match(/[A-Za-z]/g) || []).length > (b.match(/[가-힣]/g) || []).length; };
+let duo = false;
+const mode = () => duo ? S.lang : 'ko';
+// 영어를 같은 제목의 한글 칸에 붙임. 말하는 차례가 같으면 말마다 짝짓고, 다르면 칸 끝에 모아 둠. '…'는 영어 없이 한글만 보이는 자리
+function pair(ko, en) {
+  const by = new Map(en.map(s => [flat(s.title), s])); let n = 0;
+  for (const s of ko) {
+    let at = 0; s.lines.forEach(l => { l.at = at; at += l.rows.filter(r => r[0] !== NOTE).length; });
+    const e = by.get(flat(s.title)); if (!e) continue;
+    const talk = x => x.lines.filter(l => !l.note), a = talk(s), b = talk(e); n++;
+    s.foot = e.lines.filter(l => l.note).map(l => l.rows[0].slice(1));
+    if (a.length === b.length && a.every((l, i) => l.mine === b[i].mine)) a.forEach((l, i) => { const t = b[i].rows.filter(r => r[0] !== NOTE); if (t.join('').trim() !== '…') l.en = t; });
+    else s.extra = b;
+  }
+  return n;
+}
+let paired = 0;
+const load = () => {
+  const ds = Object.entries(S.docs), get = f => ds.filter(([, t]) => isEn(t) === f).flatMap(([n, t]) => parse(n, t)), ko = get(false), en = get(true);
+  duo = ko.length > 0 && en.length > 0; list = ko.length ? ko : en; paired = duo ? pair(ko, en) : 0; return list.length > 0;
+};
 function home() {
   const has = load(); if (!has) list = ORDER.flatMap(([p, a]) => a.map(t => ({ title: t, part: p, lines: [] })));
   today(); wear(document.documentElement, SE.v);
@@ -710,13 +742,43 @@ function home() {
 }
 const more = () => { const b = $('body'); $('more').hidden = !book() || b.scrollTop + b.clientHeight > b.scrollHeight - 12; };
 const POSE = /^<(선다|앉는다|무릎을 꿇는다)>$/, note = t => `<span class="nt${POSE.test(t) ? ' ps' : ''}">${esc(t)}</span>`;
-const rowOf = r => r[0] === NOTE ? note(r.slice(1)) : `<span class="rw${/^\(.*\)$/.test(r) ? ' nt' : ''}">${esc(r).replace(/__(.+?)__/g, '<u>$1</u>')}</span>`;
+const under = r => esc(r).replace(/__(.+?)__/g, '<u>$1</u>');
+const rowOf = r => r[0] === NOTE ? note(r.slice(1)) : `<span class="rw${/^\(.*\)$/.test(r) ? ' nt' : ''}">${under(r)}</span>`;
+// 영어만 볼 때: 한글 안내 글은 뒤따르는 말과 같은 뜻의 영어 앞에, 없으면 끝에 둠. data-r = 그림이 따라갈 한글 줄 번호
+const SAME = [[/__/, /__/], [/제 탓이요/, /my fault/]];
+// 긴 기도를 뜻이 맞는 토막으로 나누는 자리: [한글 줄 수, 영어 줄 수, [한글 줄, 영어 줄]...]. 줄 수가 다른 글이면 나누지 않음
+const CUT = [[8, 11, [0, 0], [3, 5], [4, 7]], [15, 23, [0, 0], [1, 1], [6, 8], [9, 10], [11, 14], [12, 16]], [13, 19, [0, 0], [2, 2], [3, 4], [5, 6], [8, 11], [9, 13]], [10, 10, [0, 0], [3, 3], [5, 5], [6, 6], [8, 8]]];
+const cuts = l => {
+  const n = l.rows.filter(r => r[0] !== NOTE).length, m = l.en.length, c = l.mine && CUT.find(x => x[0] === n && x[1] === m), a = c ? c.slice(2) : [[0, 0]];
+  return a.map(([k, e], i) => { const [k2, e2] = a[i + 1] || [n, m]; return { k, e, k2, e2 }; });
+};
+const koAt = (l, i) => { const c = cuts(l).find(c => i < c.e2); return l.at + c.k + Math.floor((i - c.e) * (c.k2 - c.k) / (c.e2 - c.e)); };
+const pairs = l => {
+  const cs = cuts(l), box = cs.map(() => ''); let k = 0;
+  l.rows.forEach(r => { const i = cs.findIndex(c => k < c.k2); box[i < 0 ? cs.length - 1 : i] += rowOf(r); if (r[0] !== NOTE) k++; });
+  return cs.map((c, i) => `<span class="${cs.length > 1 ? 'gp' : ''}">${box[i]}<span class="en" lang="en">${l.en.slice(c.e, c.e2).map(t => `<span>${under(t)}</span>`).join('')}</span></span>`).join('');
+};
+const enOf = l => {
+  const out = l.en.map((t, i) => `<span class="rw" lang="en" data-r="${koAt(l, i)}">${under(t)}</span>`), pre = {}; let end = '';
+  l.rows.forEach((r, i) => { if (r[0] !== NOTE) return; const p = SAME.find(([k]) => l.rows[i + 1] && k.test(l.rows[i + 1])), j = p ? l.en.findIndex(t => p[1].test(t)) : -1; if (j < 0) end += note(r.slice(1)); else pre[j] = (pre[j] || '') + note(r.slice(1)); });
+  return out.map((t, i) => (pre[i] || '') + t).join('') + end;
+};
+const textOf = l => {
+  const m = mode(), ko = () => { let k = l.at; return l.rows.map(r => r[0] === NOTE || m !== 'en' ? rowOf(r) : rowOf(r).replace('<span', `<span data-r="${k++}"`)).join(''); };
+  if (m === 'en') return l.en ? enOf(l) : l.x ? ko() : `<span class="ko">${ko()}</span>`;
+  return m === 'both' && l.en ? pairs(l) : ko();
+};
 const lead = s => s.lines[0] && s.lines[0].note && POSE.test(s.lines[0].rows[0].slice(1)) ? s.lines[0] : null;
-const headOf = s => `<h3>${esc(s.title)}${lead(s) ? note(lead(s).rows[0].slice(1)) : ''}</h3>`, rest = s => lead(s) ? s.lines.slice(1) : s.lines;
+const headOf = s => `<h3>${esc(s.title)}${lead(s) ? note(lead(s).rows[0].slice(1)) : ''}</h3>`, rest = s => {
+  const a = lead(s) ? s.lines.slice(1) : s.lines; if (mode() === 'ko') return a;
+  const more = (s.extra || []).map(l => ({ ...l, rows: l.rows.filter(r => r[0] !== NOTE), at: 0, x: true })).filter(l => l.rows.join('').trim() !== '…');
+  return [...(more.length && mode() === 'en' ? a.filter(l => l.note) : a), ...more, ...(s.foot || []).map(t => ({ foot: t }))];
+};
 const lineOf = l => {
+  if (l.foot) return `<div class="line"><span class="cr">${esc(l.foot.replace(/^\((.*)\)$/, '$1'))}</span></div>`;
   if (l.note) return `<div class="line only">${rowOf(l.rows[0])}</div>`;
   const pr = /사제|신부|주교|부제/.test(l.who);
-  return `<div class="line${l.mine ? ' mine' : ''}">${face(l.mine ? { k: 'boy' } : pr ? { k: 'priest' } : { fit: 't' })}<div class="bub"><span class="who">${l.mine ? '교우들' : pr ? '사제' : esc(l.who)}</span>${l.rows.map(rowOf).join('')}</div></div>`;
+  return `<div class="line${l.mine ? ' mine' : ''}">${face(l.mine ? { k: 'boy' } : pr ? { k: 'priest' } : { fit: 't' })}<div class="bub"><span class="who">${l.mine ? '교우들' : pr ? '사제' : esc(l.who)}</span>${textOf(l)}</div></div>`;
 };
 const book = () => document.body.classList.contains('book');
 function guide(i) {
@@ -725,6 +787,7 @@ function guide(i) {
   sizes(); fit(); draw(i);
 }
 function draw(i) {
+  $('langs').hidden = !duo; document.querySelectorAll('[data-a=lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.lang));
   $('ttl').innerHTML = $('ltext').innerHTML = $('text').innerHTML = '';
   let p = null;
   $('more').hidden = true; $('guide').style.removeProperty('--size');
@@ -762,7 +825,7 @@ function track() {
   if (k !== at) { at = k; mark(); }
   const e = secs()[at], rs = e.querySelectorAll('.rw'), d = Math.max(0, $('body').getBoundingClientRect().top - e.getBoundingClientRect().top); if (!rs.length) return;
   const top = rs[0].getBoundingClientRect().top + d + Math.min(d, $('body').clientHeight * .3) + 4; let r = 0;
-  rs.forEach((x, i) => { if (x.getBoundingClientRect().top < top) r = i; });
+  rs.forEach((x, i) => { if (x.getBoundingClientRect().top < top) r = +(x.dataset.r || i); });
   if (r > row) step(r);
 }
 function fit() {
@@ -783,11 +846,11 @@ async function readFile(f) {
 }
 function addDocs(d) {
   const old = S.docs, keep = {};
-  const inn = new Set(Object.entries(d).flatMap(([n, t]) => parse(n, t).map(s => s.title)));
-  for (const [n, t] of Object.entries(old)) { const h = parse(n, t); if (!(h.length > 1 && h.filter(s => inn.has(s.title)).length > h.length / 2)) keep[n] = t; }
+  const lang = new Set(Object.values(d).map(isEn)), inn = new Set(Object.entries(d).flatMap(([n, t]) => parse(n, t).map(s => s.title)));
+  for (const [n, t] of Object.entries(old)) { const h = parse(n, t); if (!(lang.has(isEn(t)) && h.length > 1 && h.filter(s => inn.has(s.title)).length > h.length / 2)) keep[n] = t; }
   S.docs = Object.assign(keep, d);
   const ok = save(); if (!ok) S.docs = old;
-  home(); $('msg').textContent = !ok ? '저장하지 못했습니다. 사파리의 개인정보 보호 모드인지 확인해 주세요.' : inn.size ? `저장했습니다. 모두 ${list.length}칸입니다.` : '제목만 있고 글이 없습니다. 제목 아래에 글을 넣어 주세요.';
+  home(); $('msg').textContent = !ok ? '저장하지 못했습니다. 사파리의 개인정보 보호 모드인지 확인해 주세요.' : inn.size ? `저장했습니다. 모두 ${list.length}칸입니다.${duo ? ` 영어와 짝지은 칸은 ${paired}칸입니다.` : lang.has(true) ? ' 한글 기도문도 넣으면 함께 볼 수 있습니다.' : ''}` : '제목만 있고 글이 없습니다. 제목 아래에 글을 넣어 주세요.';
   return ok;
 }
 $('file').onchange = async e => {
@@ -844,6 +907,12 @@ const ACT = {
   pal() { tell('me'); }, vest(v) { showVest(v); },
   cons(v) { S.cons = v; save(); consUI(); },
   size() { const z = [20, 24, 29, 35], k = at; S.size = z[(z.findIndex(x => x >= S.size) + 1) % 4]; save(); sizes(); jump(k); },
+  lang(v) {
+    if (v === S.lang) return; S.lang = v; save(); const k = at, b = $('body');
+    if (book()) return draw(k);
+    const top = b.getBoundingClientRect().top, ls = [...secs()[k].querySelectorAll('.line')], i = ls.findIndex(l => l.getBoundingClientRect().bottom > top + 40), y = i > 0 ? ls[i].getBoundingClientRect().top - top : 0;
+    draw(k); const l = i > 0 && secs()[k].querySelectorAll('.line')[i]; if (l) b.scrollTop += l.getBoundingClientRect().top - top - Math.max(y, 0);
+  },
   mute() { S.mute = !S.mute; save(); $('mute').innerHTML = ic(S.mute ? 'mute' : 'sound'); $('mute').setAttribute('aria-label', S.mute ? '종소리 켜기' : '종소리 끄기'); },
   sheet() { consUI(); $('msg').textContent = ''; $('sheet').hidden = false; }, close() { $('sheet').hidden = true; },
   paste() { const t = $('paste').value; if (!t.trim()) return; let n = 1; while (S.docs['붙여넣은 기도 ' + n]) n++; if (addDocs({ ['붙여넣은 기도 ' + n]: t })) $('paste').value = ''; },
