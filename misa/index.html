@@ -54,6 +54,15 @@ button:focus-visible,.btn:focus-within{outline:3px solid #C99A2E;outline-offset:
 .chapel{display:block;width:100%;height:100%}
 .side{position:absolute;top:50%;margin-top:-22px;width:44px;height:44px;border-radius:50%;background:rgba(255,254,250,.9);display:flex;align-items:center;justify-content:center;z-index:2}
 .side.l{left:8px}.side.r{right:8px}
+.zb{position:absolute;right:8px;bottom:8px;width:44px;height:44px;border-radius:50%;background:rgba(255,254,250,.9);display:flex;align-items:center;justify-content:center;z-index:2}
+#stage{position:relative;cursor:pointer}
+#big{position:fixed;inset:0;z-index:6;background:#EFE3CB;display:flex}
+#bigpan{flex:1;min-width:0;display:flex;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none}
+#bigpan::-webkit-scrollbar{display:none}
+#bigpic{flex:none;margin:auto}
+#bigpic .chapel{pointer-events:none}
+#bigbar{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));display:flex;gap:10px}
+#bigmsg{position:absolute;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));background:var(--card);border-radius:12px;padding:8px 16px;white-space:nowrap}#bigmsg:empty{display:none}
 #say{flex:none;min-height:30px;color:var(--soft)}
 #say b{font-family:Jua,var(--sans);font-weight:400;color:var(--ink);font-size:1.1em}
 .chips{display:flex;gap:2px;margin:4px 0 0 -8px}
@@ -170,17 +179,22 @@ body.book .mine .bub{background:var(--us);padding:9px 16px 12px}
 <body>
 <section class="scr" id="home">
   <div class="top"><div><h1>곰곰 성당</h1></div><button class="rb" data-a="mute" id="mute"></button><button class="rb" data-a="sheet" aria-label="기도문 넣기와 설정" data-ic="gear"></button></div>
-  <div id="frame"><button class="side l" data-a="pan" data-v="-1" aria-label="그림 왼쪽 보기" data-ic="left"></button><div id="pan"><div id="scene" style="height:100%"></div></div><button class="side r" data-a="pan" data-v="1" aria-label="그림 오른쪽 보기" data-ic="right"></button></div>
+  <div id="frame"><button class="side l" data-a="pan" data-v="-1" aria-label="그림 왼쪽 보기" data-ic="left"></button><div id="pan"><div id="scene" style="height:100%"></div></div><button class="side r" data-a="pan" data-v="1" aria-label="그림 오른쪽 보기" data-ic="right"></button><button class="zb" data-a="zoom" aria-label="그림 크게 보기" data-ic="big"></button></div>
   <button id="lit" data-a="cal"></button>
   <div id="say" role="status"></div>
   <div class="scroll" id="tocbox"><div id="put" hidden><p>기도문을 넣으면 순서마다 사제와 교우들의 기도문이 보입니다.</p><button class="btn main" data-a="sheet">기도문 넣기</button></div><div id="toc"></div></div>
 </section>
 <section class="scr" id="guide" hidden>
   <div class="top"><button class="rb" data-a="home" aria-label="미사 순서로" data-ic="left"></button><div><p id="where"></p><h2 id="now"></h2></div><button class="rb" data-a="size" aria-label="글자 크기 바꾸기">가</button></div>
-  <div id="left"><div class="mid"><div id="stage"></div><div id="ttl"></div><div id="ltext"></div></div></div>
+  <div id="left"><div class="mid"><div id="stage" data-a="zoom"><button class="zb" data-a="zoom" aria-label="그림 크게 보기" data-ic="big"></button></div><div id="ttl"></div><div id="ltext"></div></div></div>
   <div class="scroll" id="body"><div id="text"></div></div>
   <div class="foot"><button class="btn" data-a="go" data-v="-1" id="prev"><i data-ic="left"></i>이전</button><span id="more" hidden>오른쪽 글이 아래로 이어집니다</span><button class="btn" data-a="go" data-v="1" id="next">다음<i data-ic="right"></i></button></div>
 </section>
+<div id="big" tabindex="-1" style="outline:none" role="dialog" aria-modal="true" aria-label="크게 본 그림" hidden>
+  <div id="bigpan"><div id="bigpic"></div></div>
+  <div id="bigbar"><button class="btn main" data-a="keep" id="keep"><i data-ic="down"></i>저장하기</button><button class="btn" data-a="unzoom"><i data-ic="x"></i>닫기</button></div>
+  <div id="bigmsg" role="status"></div>
+</div>
 <div class="ov" id="cal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="calh">
   <div class="top"><h2 id="calh">전례력</h2><button class="rb" data-a="year" data-v="-1" id="yprev" aria-label="앞 전례력" data-ic="left"></button><span id="yname"></span><button class="rb" data-a="year" data-v="1" id="ynext" aria-label="다음 전례력" data-ic="right"></button><button class="rb" data-a="calx" aria-label="닫기" data-ic="x"></button></div>
   <div id="days"></div>
@@ -528,6 +542,7 @@ try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.docs) S = Obje
 const IC = {
   left: '<path d="M15 4L7 12L15 20"/>', right: '<path d="M9 4L17 12L9 20"/>', x: '<path d="M6 6L18 18M18 6L6 18"/>',
   sound: '<path d="M4 9.5H7.5L12 5.5V18.5L7.5 14.5H4Z" fill="currentColor"/><path d="M15.5 9Q17.5 12 15.5 15M18.5 6.5Q22 12 18.5 17.5"/>', mute: '<path d="M4 9.5H7.5L12 5.5V18.5L7.5 14.5H4Z" fill="currentColor"/><path d="M16 9.5L21 14.5M21 9.5L16 14.5"/>',
+  big: '<path d="M14 4H20V10M20 4L13.5 10.5M10 20H4V14M4 20L10.5 13.5"/>', down: '<path d="M12 4V15M7 10.5L12 15.5L17 10.5M5 20H19"/>',
   gear: '<path d="M4 7H20M4 12H20M4 17H20"/><circle cx="9" cy="7" r="2.4" fill="#FFFDF6"/><circle cx="15.5" cy="12" r="2.4" fill="#FFFDF6"/><circle cx="8" cy="17" r="2.4" fill="#FFFDF6"/>'
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
@@ -679,7 +694,7 @@ function home() {
   $('scene').innerHTML = chapel(ALL, SE);
   litCard();
   $('mute').innerHTML = ic(S.mute ? 'mute' : 'sound'); $('mute').setAttribute('aria-label', S.mute ? '종소리 켜기' : '종소리 끄기');
-  $('say').textContent = '그림을 누르면 이름과 설명이 나옵니다.';
+  $('say').textContent = '그림을 누르면 이름과 설명이 나옵니다. 화살표 단추를 누르면 그림이 커집니다.';
   $('put').hidden = has;
   let p = null;
   $('toc').innerHTML = list.map((s, i) => { const h = s.part !== p ? `<h2>${esc(s.part || '기도')}</h2>` : ''; p = s.part;
@@ -777,7 +792,44 @@ $('file').onchange = async e => {
 };
 const consUI = () => document.querySelectorAll('[data-a=cons]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.cons));
 const tell = k => { const [n, t] = OBJ[k].split('|'); $('say').innerHTML = `<b>${n}</b>${t ? '<br>' + t : ''}`; fit(); };
+// 크게 보기: 그 순간의 그림을 베껴 화면 가득 보여 줌. 세로 화면에선 높이를 채우고 옆으로 밀어서 봄
+let shot = null, back = null;
+function bigFit() {
+  const W = innerWidth, H = innerHeight, R = 960 / 450, h = Math.max(Math.min(H, W / R), W < H ? H * .7 : 0), p = $('bigpan');
+  $('bigpic').style.width = h * R + 'px'; $('bigpic').style.height = h + 'px'; p.scrollLeft = (p.scrollWidth - p.clientWidth) / 2;
+}
+function zoom() {
+  if (!$('big').hidden) return;
+  const c = $('scene').cloneNode(true); c.removeAttribute('id'); c.classList.remove('ringing', 'once'); c.style.width = c.style.height = '100%';
+  c.querySelectorAll('[tabindex]').forEach(e => { e.removeAttribute('tabindex'); e.removeAttribute('role'); });
+  $('bigpic').replaceChildren(c); $('bigmsg').textContent = ''; back = document.activeElement; $('big').hidden = false; bigFit(); $('big').focus({ preventScroll: true });
+  // 저장 창은 누른 바로 그때만 열리므로 그림 파일을 미리 만들어 둠
+  const mine = shot = { file: null }; mine.job = picture(c).then(f => mine.file = f); mine.job.catch(() => {});
+}
+function unzoom() { $('big').hidden = true; $('bigpic').replaceChildren(); shot = null; if (back) back.focus({ preventScroll: true }); }
+async function picture(c) {
+  const s = c.querySelector('svg').cloneNode(true), css = [...document.styleSheets].flatMap(x => [...x.cssRules]).filter(x => x.type === 1 && !/^(html|body|:root)/.test(x.selectorText)).map(x => x.cssText).join('');
+  s.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); s.setAttribute('width', 2880); s.setAttribute('height', 1350); s.setAttribute('class', c.className);
+  ['--vest', '--band', '--front'].forEach(k => s.style.setProperty(k, c.style.getPropertyValue(k)));
+  const st = document.createElementNS('http://www.w3.org/2000/svg', 'style'); st.textContent = css + '*{animation:none!important;transition:none!important}'; s.prepend(st);
+  const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(s));
+  await im.decode();
+  const v = document.createElement('canvas'); v.width = 2880; v.height = 1350; v.getContext('2d').drawImage(im, 0, 0, 2880, 1350);
+  const b = await new Promise(ok => v.toBlob(ok, 'image/png')); if (!b) throw Error('png');
+  return new File([b], '곰곰 성당.png', { type: 'image/png' });
+}
+async function keep() {
+  const m = shot, say = t => { if (shot === m) $('bigmsg').textContent = t; }; if (!m) return;
+  try {
+    if (!m.file) { say('그림을 준비하고 있습니다.'); await m.job; say(''); }
+    const d = { files: [m.file] };
+    if (navigator.maxTouchPoints > 0 && navigator.canShare && navigator.canShare(d)) return await navigator.share(d);
+    const a = document.createElement('a'), u = URL.createObjectURL(m.file); a.href = u; a.download = m.file.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+    say('그림을 저장했습니다.');
+  } catch (e) { if (e.name !== 'AbortError') say(e.name === 'NotAllowedError' ? '저장하기를 한 번 더 눌러 주세요.' : '그림을 저장하지 못했습니다.'); }
+}
 const ACT = {
+  zoom, unzoom, keep,
   cal() { calendar(churchYear()); }, calx() { $('cal').hidden = true; }, year(v) { calendar(CY + +v); },
   home, open(v) { guide(+v); }, go(v) { jump(at + +v); },
   pan(v) { $('pan').scrollBy({ left: v * $('pan').clientWidth * .7, behavior: 'smooth' }); },
@@ -792,7 +844,8 @@ const ACT = {
 };
 $('body').addEventListener('scroll', track, { passive: true });
 $('pan').addEventListener('scroll', sides, { passive: true });
-addEventListener('resize', () => { const k = at; fit(); sizes(); if ($('home').hidden) draw(k); else center(); });
+addEventListener('resize', () => { const k = at; fit(); sizes(); if ($('home').hidden) draw(k); else center(); if (!$('big').hidden) bigFit(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('big').hidden) unzoom(); });
 let px = 0, py = 0;
 $('guide').addEventListener('touchstart', e => { px = e.touches[0].clientX; py = e.touches[0].clientY; }, { passive: true });
 $('guide').addEventListener('touchend', e => { const x = e.changedTouches[0].clientX - px, y = e.changedTouches[0].clientY - py; if (book() && Math.abs(x) > 70 && Math.abs(y) < 60 && !String(getSelection())) { const n = at + (x < 0 ? 1 : -1); if (list[n]) jump(n); } });
@@ -804,7 +857,7 @@ home();
 if ('serviceWorker' in navigator && isSecureContext && location.protocol !== 'file:') {
   const sw = navigator.serviceWorker; sw.register('sw.js').catch(() => {});
   document.addEventListener('visibilitychange', () => { if (!document.hidden && sw.controller) sw.controller.postMessage('check'); });
-  sw.addEventListener('message', e => { if (e.data === 'new' && !$('home').hidden && $('sheet').hidden && $('cal').hidden) location.reload(); });
+  sw.addEventListener('message', e => { if (e.data === 'new' && !$('home').hidden && $('sheet').hidden && $('cal').hidden && $('big').hidden) location.reload(); });
 }
 </script>
 </body>
