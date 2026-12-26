@@ -307,6 +307,8 @@ body.phone .fdg { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .setmore { text-align: center; margin-top: 30px; font-size: 16px; color: var(--soft); } .setmore button { background: none; border: 0; color: var(--soft); text-decoration: underline; font-size: 16px; padding: 6px 4px; }   
 .swt { width: 52px; height: 31px; border-radius: 999px; background: #ddd3c2; position: relative; flex: none; transition: background .15s; } .swt i { position: absolute; left: 3px; top: 3px; width: 25px; height: 25px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: left .15s; } .swt.on { background: #5bb85b; } .swt.on i { left: 24px; } .swt[disabled] { opacity: .4; }
 .evask .acts { margin-top: 8px; }
+.evpl { display: flex; align-items: center; gap: 8px; flex: 1 1 100%; max-width: 440px; margin: 0 auto; min-width: 0; background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 4px 6px 4px 10px; } .evpl .evrow { flex: 1; min-width: 0; border: 0; border-radius: 0; background: none; padding: 2px 0; text-align: left; flex-wrap: wrap; row-gap: 0; } .evpl .evrow .pn { flex: 1 0 100%; padding-left: 17px; font-size: 15px; font-weight: 400; color: var(--soft); } .evpl .evrow .pp { width: 12px; height: 16px; border-radius: 0; } .evmap { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 12px; background: var(--pick); border: 2px solid #e8b52c; border-radius: 12px; color: var(--ink); font-size: 17px; text-decoration: none; } .evmap svg { width: 13px; height: 17px; }
+.evf .note.evp { flex: 1; min-width: 0; margin: 0; }
 .evchips { display: inline-flex; flex-wrap: wrap; gap: 6px; justify-content: center; } .evchips .evbr { flex-basis: 100%; height: 0; }    .evadd { border: 2px dashed var(--line); border-radius: 999px; padding: 4px 14px; font-size: 16px; background: var(--card); color: var(--soft); }
 .evrow { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; background: var(--card); border: 2px solid var(--line); border-radius: 999px; padding: 4px 14px 4px 10px; font-size: 17px; font-weight: 600; } .evrow i { width: 10px; height: 10px; border-radius: 50%; flex: none; } .evrow span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .evrow small { color: var(--soft); font-size: 14px; font-weight: 400; flex: none; } .evrow small:empty { display: none; }
 .tg.evdy1 { font-size: 16px; color: var(--ink); white-space: nowrap; } .evf select { font: inherit; font-size: 18px; border: 2px solid var(--line); border-radius: 10px; padding: 4px 8px; background: var(--card); color: var(--ink); } .tg.evsum { white-space: nowrap; } .tg.evsum.on { color: var(--ink); background: #fff3c4; border-color: #e8c22a; }
@@ -1089,8 +1091,9 @@ const PEN_I = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17l1-4L13
 function findAll(q) {
 q = (q || '').trim().toLowerCase(); if (!q) return [];
 const R = [], has = x => String(x || '').toLowerCase().includes(q);
-for (const e of S.events) if (has(e.name)) R.push({ d: evRep(e) ? evNext(e) : e.date, k: evRep(e) ? REP_N[evRep(e)] : '일정', t: e.name });
+for (const e of S.events) if (has(e.name) || has(e.pl && plName(e.pl))) R.push({ d: evRep(e) ? evNext(e) : e.date, k: evRep(e) ? REP_N[evRep(e)] : '일정', t: e.name });
 for (const d in S.log) if (has(S.log[d].m)) R.push({ d, k: '메모', t: S.log[d].m });
+for (const d in S.log) for (const v of S.log[d].pl || []) if (has(plName(v))) R.push({ d, k: '장소', t: plName(v) });
 for (const d in S.log) if (S.log[d].med && has(S.log[d].med.n)) R.push({ d, k: '약', t: S.log[d].med.n });
 for (const k in S.mtitle) if (has(S.mtitle[k])) R.push({ d: k + '-01', k: '달 제목', t: S.mtitle[k] });
 return R.filter(r => r.d >= FIRST && r.d <= LAST).sort((a, b) => a.d < b.d ? 1 : -1).slice(0, 40);
@@ -1109,6 +1112,27 @@ document.body.appendChild(pop); SND.flip();
 const YR0 = FIRST.slice(0, 4);
 const EV_COLS = ['#9a5fd0', '#e2574c', '#f39a2b', '#e8c22a', '#5bb85b', '#2fb39a', '#3fa7c9', '#4f6fd8', '#d667a8', '#8b5a3c'];
 let EVD = null;
+const PL_MAX = 4, PL_RE = /https:\/\/(?:maps\.app\.goo\.gl\/|goo\.gl\/maps\/|share\.google\/|(?:www\.)?google\.(?:com|co\.kr)\/maps|maps\.google\.(?:com|co\.kr)\/)[^\s"<>]*/i;
+const plLink = v => (String(v || '').match(PL_RE) || [''])[0];
+const plName = v => { v = String(v || ''); const u = plLink(v), t = v.replace(u, '').trim(); if (!u || t) return t; const m = u.match(/\/maps\/place\/([^/?#@]+)/); if (m) try { return decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch (e) {} return '지도에서 고른 곳'; };
+const plUrl = v => plLink(v) || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(String(v || '').trim());
+const plOf = s => rec(s).pl || [];
+const PIN = '<svg class="pp" viewBox="0 0 12 16" aria-hidden="true"><path d="M6 0a6 6 0 0 0-6 6c0 4.3 6 10 6 10s6-5.7 6-10a6 6 0 0 0-6-6zm0 8.4a2.4 2.4 0 1 1 0-4.8 2.4 2.4 0 0 1 0 4.8z" fill="#d9483b"/></svg>';
+const mapBtn = v => `<a class="evmap j" href="${esc(plUrl(v))}" target="_blank" rel="noopener" aria-label="${esc(plName(v))} 지도 열기">${PIN}지도</a>`;
+let PLI = -1;
+function showPl(i) {
+if (i < 0 && plOf(DAY).length >= PL_MAX) return toast(`장소는 하루에 ${PL_MAX}곳까지예요`);
+closeAsk(); PLI = i; const el = document.createElement('div'); el.className = 'ask plask';
+el.innerHTML = `<div><h3 class="j">${dayLabel(DAY, 1)} 간 곳</h3><input class="note plin" maxlength="500" placeholder="예: 인천공항" aria-label="장소" value="${esc(i < 0 ? '' : plOf(DAY)[i] || '')}"><div class="hint">구글 지도 공유 링크를 붙여도 돼요</div>
+    ${i < 0 ? '' : '<button class="btn warn j" data-a="pldel">지우기</button>'}<div class="acts" style="margin-top:8px"><button class="btn j" data-a="askno">취소</button><button class="btn main j" data-a="plok">좋아요</button></div></div>`;
+document.body.appendChild(el); const q = el.querySelector('.plin'); q.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); e.stopPropagation(); plOk(); } }); if (i < 0) q.focus(); SND.tap();
+}
+function plPut(s, L) { const x = rec(s); if (L.length) x.pl = L; else delete x.pl; setLog(s, x); if (DAY === s) showDay(s); }
+function plOk() {
+const v = document.querySelector('.plin').value.trim(); if (!v) return toast('어디에 갔는지 써 주세요');
+const L = plOf(DAY).slice(); if (L.some((p, k) => p === v && k !== PLI)) return toast('벌써 넣은 곳이에요');
+if (PLI < 0) L.push(v); else L[PLI] = v; closeAsk(); plPut(DAY, L); SND.tick(); toast(PLI < 0 ? '장소를 넣었어요' : '장소를 고쳤어요');
+}
 function showEv(id, date, back, pre) {
 const e0 = id ? S.events.find(x => x.id === id) : null;
 if (!e0 && evLive() >= EV_MAX && tripLive() >= EV_MAX && repN() >= REP_MAX) return evFull('one');
@@ -1122,6 +1146,7 @@ if (e.trip) el.innerHTML = `<div class="trask"><h3 class="j">${e.nw ? '새 여�
     <div class="evf"><b class="j">어디로</b><input class="note trd" maxlength="8" placeholder="예: 제주" value="${esc(e.dest || '')}"></div>
     <div class="evf"><b class="j">가는 날</b><input type="date" class="eva" min="${FIRST}" max="${LAST}" value="${e.date}"></div>
     <div class="evf"><b class="j">오는 날</b><input type="date" class="eve" min="${addDays(e.date, 1)}" max="${LAST}" value="${e.end || ''}"></div>
+    <div class="evf"><b class="j">장소</b><input class="note evp" maxlength="500" placeholder="안 써도 돼요 (예: 숙소)" aria-label="장소" value="${esc(e.pl || '')}"></div>
     <div class="lbl j">무엇을 타고 가요? <small>안 골라도 돼요</small></div><div class="gos">${GO.map(([k, n]) => `<button class="${e.go === k ? 'on' : ''}" data-a="trgo" data-k="${k}">${decoSvg(k, e.date)}<small class="j">${n}</small></button>`).join('')}</div>
     <div class="acts">${e.nw ? '' : '<button class="btn warn j" data-a="evdel">지우기</button>'}<button class="btn j" data-a="evics">캘린더 앱에 넣기</button></div>
     <div class="acts"><button class="btn j" data-a="evno">취소</button><button class="btn main j" data-a="evok">좋아요</button></div></div>`;
@@ -1130,6 +1155,7 @@ else el.innerHTML = `<div><h3 class="j">${e.nw ? '새 일정' : '일정 고치�
     <div class="evf"><b class="j">날짜</b>${e.rp === 'y' ? `<select class="evmo" aria-label="월">${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}" ${+e.date.slice(5, 7) === i + 1 ? 'selected' : ''}>${i + 1}월</option>`).join('')}</select><select class="evdy" aria-label="일">${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}" ${+e.date.slice(8) === i + 1 ? 'selected' : ''}>${i + 1}일</option>`).join('')}</select><small>해마다 · 태어난 해는 안 골라도 돼요</small>` : `<input type="date" class="eva" min="${FIRST}" max="${LAST}" value="${e.date}">`}</div>
     <div class="evf"><b class="j">여러 날</b>${sw(e.multi, 'evmulti', !!e.rp)}${e.multi ? `<b class="j">끝 날</b><input type="date" class="eve" min="${addDays(e.date, 1)}" max="${LAST}" value="${e.end || ''}">` : `<small>${e.rp ? '반복하면 하루짜리' : '하루'}</small>`}</div>
     <div class="evf"><b class="j">시간</b>${sw(e.tm, 'evtm')}${e.tm ? `<input type="time" class="evt" value="${e.t0 || '09:00'}">` : '<small>하루 종일</small>'}</div>
+    <div class="evf"><b class="j">장소</b><input class="note evp" maxlength="500" placeholder="안 써도 돼요" aria-label="장소" value="${esc(e.pl || '')}"></div>
     ${e.tm ? `<div class="evf"><b class="j">알람</b>${alTg(e, 'eval')}</div>` : ''}
     <div class="evf"><b class="j">반복</b><div class="tg2 evrp">${Object.entries(REP_N).map(([k, n]) => `<button class="j${e.rp === k ? ' on' : ''}" data-a="evrp" data-k="${k}">${n}</button>`).join('')}</div></div>
     <div class="evf"><b class="j">색</b><div class="sws evcs">${EV_COLS.map(c => `<button class="${(e.c || EVC) === c ? 'on' : ''}" style="background:${c}" data-a="evc" data-c="${c}" aria-label="색"></button>`).join('')}</div></div>
@@ -1138,6 +1164,7 @@ else el.innerHTML = `<div><h3 class="j">${e.nw ? '새 일정' : '일정 고치�
     <div class="acts"><button class="btn j" data-a="evno">취소</button><button class="btn main j" data-a="evok">좋아요</button></div></div>`;
 const q = c => el.querySelector(c);
 if (q('.evn')) q('.evn').addEventListener('input', ev => { e.name = ev.target.value; });
+if (q('.evp')) q('.evp').addEventListener('input', ev => { e.pl = ev.target.value; });
 if (q('.trd')) q('.trd').addEventListener('input', ev => { e.dest = ev.target.value; });
 const md = () => { const m = +q('.evmo').value, n = new Date(2020, m, 0).getDate(), d = Math.min(+q('.evdy').value, n); q('.evdy').value = d; e.date = YR0 + '-' + pad(m) + '-' + pad(d); };
 if (q('.evmo')) { q('.evmo').addEventListener('change', md); q('.evdy').addEventListener('change', md); }
@@ -1153,7 +1180,7 @@ if (e.multi && !(e.end > e.date)) return toast('끝 날을 골라 주세요');
 const old = S.events.find(y => y.id === e.id), kOf = x => x.rp ? 'rep' : x.multi ? 'trip' : 'one', k = kOf(e); if ((!old || kOf({ rp: evRep(old), multi: isTrip(old) }) !== k) && evFull(k)) return;
 if (e.rp === 'y') e.date = YR0 + e.date.slice(4);
 const x = { ...(S.events.find(y => y.id === e.id) || {}), id: e.id, name, date: e.date, c: e.c || EVC };
-for (const k of ['end', 't0', 'yr', 'rp', 'al']) delete x[k];
+for (const k of ['end', 't0', 'yr', 'rp', 'al', 'pl']) delete x[k]; if ((e.pl || '').trim()) x.pl = e.pl.trim();
 if (e.who && !old) x.who = e.who; if (e.trip) { x.dest = e.dest.trim(); if (e.go) x.go = e.go; else delete x.go; } if (e.multi && !e.rp) x.end = e.end; if (e.tm) { x.t0 = e.t0 || '09:00'; if (e.al != null) x.al = e.al; } if (e.rp === 'y') x.yr = true; else if (e.rp) x.rp = e.rp;
 const i = S.events.findIndex(y => y.id === e.id); if (i < 0) S.events.push(x); else S.events[i] = x; EVTAB = evGrp(x);
 EVD = null; save(); render(); SND.tick(); evBack(e.back); toast(i < 0 ? '일정을 넣었어요' : '일정을 고쳤어요');
@@ -1163,6 +1190,7 @@ const d8 = s => s.replace(/-/g, ''), tx = t => String(t).replace(/([,;\\])/g, '\
 const V = L.map(e => { const r = evRep(e), out = ['BEGIN:VEVENT', `UID:${e.id}@gomcal`, `DTSTAMP:${now}`, `SUMMARY:${tx(e.name)}`];
 if (e.t0) { out.push(`DTSTART:${d8(e.date)}T${e.t0.replace(':', '')}00`, 'DURATION:PT1H'); }
 else out.push(`DTSTART;VALUE=DATE:${d8(e.date)}`, `DTEND;VALUE=DATE:${d8(addDays(e.end && e.end > e.date && !r ? e.end : e.date, 1))}`);
+if (e.pl) { const u = plLink(e.pl); out.push(`LOCATION:${tx(plName(e.pl))}`); if (u) out.push(`URL:${u}`); }
 if (r) out.push('RRULE:FREQ=' + { w: 'WEEKLY', m: 'MONTHLY', y: 'YEARLY' }[r]);
 out.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${tx(e.name)}`, `TRIGGER:${e.t0 ? '-PT30M' : '-PT15H'}`, 'END:VALARM', 'END:VEVENT'); return out.join('\r\n'); });
 return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//gomcal//KO', 'CALSCALE:GREGORIAN', ...V, 'END:VCALENDAR', ''].join('\r\n');
@@ -1342,7 +1370,7 @@ const row = (it, restCls) => { const on = r.d.includes(it.id); return `<div clas
 const nochk = routinesOn(s).filter(it => it.check === false), off = offOn(s);
 const tag = [...(dtxOf(s) ? [dtxOf(s)] : []), ...(HOL[s] ? [HOL[s]] : []), ...ev.filter(e => !e.id).map(e => e.name), ...contOn(s).filter(e => !e.k).map(e => e.name)];
 const evs = S.events.filter(e => evCover(e, s)).sort((a, b) => (a.t0 || '') < (b.t0 || '') ? -1 : 1);
-const evl = (inCal(s) || evs.length) ? `<span class="evchips">${evs.map(e => `<button class="evrow" data-a="evedit" data-i="${e.id}"><i style="background:${evCol(e)}"></i><span>${esc(e.name)}</span><small>${[e.t0 ? fmtT(e.t0) : '', evRep(e) ? REP_N[evRep(e)] : '', e.end && e.end > e.date ? `${diff(e.date, s) + 1}일째` : ''].filter(Boolean).join(' · ')}</small></button>`).join('')}${inCal(s) ? '<i class="evbr"></i><button class="evadd j" data-a="evnew">+ 일정</button>' : ''}</span>` : '';
+const evl = (inCal(s) || evs.length || plOf(s).length) ? `<span class="evchips">${evs.map(e => `${e.pl ? '<span class="evpl">' : ''}<button class="evrow" data-a="evedit" data-i="${e.id}"><i style="background:${evCol(e)}"></i><span>${esc(e.name)}</span><small>${[e.t0 ? fmtT(e.t0) : '', evRep(e) ? REP_N[evRep(e)] : '', e.end && e.end > e.date ? `${diff(e.date, s) + 1}일째` : ''].filter(Boolean).join(' · ')}</small>${e.pl ? `<span class="pn">${esc(plName(e.pl))}</span>` : ''}</button>${e.pl ? mapBtn(e.pl) + '</span>' : ''}`).join('')}${plOf(s).map((v, i) => `<span class="evpl"><button class="evrow" data-a="pledit" data-i="${i}">${PIN}<span>${esc(plName(v))}</span></button>${mapBtn(v)}</span>`).join('')}${inCal(s) ? '<i class="evbr"></i><button class="evadd j" data-a="evnew">+ 일정</button><button class="evadd j" data-a="plnew">+ 장소</button>' : ''}</span>` : '';
 $('pop').innerHTML = `<div class="veil" data-a="close"><div class="sheet">
     <div class="shead"><button class="chev" data-a="dprev" ${s <= FIRST ? 'disabled' : ''}>&lt;</button><h2 class="j">${dayLabel(s)}</h2><button class="chev" data-a="dnext" ${s >= LAST ? 'disabled' : ''}>&gt;</button></div>
     ${allDone(s) ? stampSvg(stampOf(s), 'bigstamp stamp' + (pop ? ' pop' : '')) : ''}
@@ -1369,7 +1397,7 @@ $('pop').innerHTML = `<div class="veil" data-a="close"><div class="sheet">
 const note = $('note'); note.addEventListener('input', () => { const x = rec(DAY); x.m = note.value.trim(); setLog(DAY, x); });
 setTimeout(guide, 0);
 }
-const empty = x => !x.d.length && !x.m && !x.med && !(x.fd && x.fd.length) && !(x.bk && x.bk.length) && !x.ot && !x.w && !x.dy && !(x.p && x.p.some(Boolean)) && !(x.sp && x.sp.length);
+const empty = x => !x.d.length && !x.m && !(x.pl && x.pl.length) && !x.med && !(x.fd && x.fd.length) && !(x.bk && x.bk.length) && !x.ot && !x.w && !x.dy && !(x.p && x.p.some(Boolean)) && !(x.sp && x.sp.length);
 function setLog(s, x) { if (empty(x)) delete S.log[s]; else S.log[s] = x; save(); render(); }
 function showPie() {
 const s = DAY, r = rec(s);
@@ -1807,14 +1835,14 @@ function csvRows() {
 const WX = { sun: '해', cloud: '구름', rain: '비', snow: '눈' }, t = today(), hm = n => (n >> 1 ? `${n >> 1}시간` : '') + (n % 2 ? `${n >> 1 ? ' ' : ''}30분` : '');
 const planOf = s => { if (!hasPlan(s)) return ''; const c = {}; for (const id of pieView(rec(s).p, basePie(s))) { const a = id && actOf(String(id).replace(/^b:/, '')); if (a) c[a.name] = (c[a.name] || 0) + 1; } return Object.entries(c).sort((a, b) => b[1] - a[1]).map(([n, k]) => `${n} ${hm(k)}`).join(' · '); };
 const habOf = s => { const m = S.hm[s] || {}; return S.habits.filter(h => m[h.id]).map(h => `${h.name} ${m[h.id] === 'o' ? '○' : '/'}`).join(' · '); };
-const rows = [['날짜', '요일', '일정', '쉬는 날', '한 일', '안 한 일', '곰 도장', '날씨', '전집', '한국어 책', '영어 책', '하루 계획표', '습관', '메뉴', '약', '메모']];
+const rows = [['날짜', '요일', '일정', '쉬는 날', '한 일', '안 한 일', '곰 도장', '날씨', '전집', '한국어 책', '영어 책', '하루 계획표', '습관', '메뉴', '약', '메모', '장소']];
 const bk = (s, g) => bkOf(s).filter(e => e.g === g).map(e => `${bkTitle(e) ? bkTitle(e) + ' ' : ''}${e.n || 1}권`).join(' · ');
 for (let s = FIRST; s <= LAST && s <= t; s = addDays(s, 1)) {
 const r = rec(s), p = planned(s), done = S.items.filter(it => r.d.includes(it.id)), hb = habOf(s);
-if (!(done.length || r.w || r.m || bookDay(s) || hasPlan(s) || hb || fdOf(s).length || r.med)) continue;
+if (!(done.length || r.w || r.m || bookDay(s) || hasPlan(s) || hb || fdOf(s).length || r.med || plOf(s).length)) continue;
 rows.push([s, WD[parse(s).getDay()], [...evOn(s).map(e => e.name), ...contOn(s).map(e => e.k ? `${e.name} ${e.k}일째` : e.name)].join(' · '), HOL[s] || '',
 done.map(it => it.name).join(' · '), p.filter(it => !r.d.includes(it.id)).map(it => it.name).join(' · '), allDone(s) ? '○' : '',
-WX[r.w] || '', bk(s, 'set'), bk(s, 'ko'), bk(s, 'en'), planOf(s), hb, fdOf(s).map(e => FOOD_N[e] || e).join(' · '), r.med ? r.med.n || '○' : '', r.m || '']);
+WX[r.w] || '', bk(s, 'set'), bk(s, 'ko'), bk(s, 'en'), planOf(s), hb, fdOf(s).map(e => FOOD_N[e] || e).join(' · '), r.med ? r.med.n || '○' : '', r.m || '', [...new Set([...S.events.filter(e => e.pl && evCover(e, s)).map(e => plName(e.pl)), ...plOf(s).map(plName)])].join(' · ')]);
 }
 return rows;
 }
@@ -2032,7 +2060,7 @@ x = migrate(x); const L = S, M = {};
 const join = (k, mine, theirs) => { M[k] = {}; for (const v of theirs || []) { const m = mine.find(w => w.name === v.name); if (m) M[k][v.id] = m.id; else { const n = { ...v, id: uid() }; mine.push(n); M[k][v.id] = n.id; } } };
 join('it', L.items, x.items); join('ac', L.acts, x.acts); join('set', L.sets, x.sets); join('hab', L.habits, x.habits);
 for (const v of x.vac || []) if (!L.vac.some(w => w.name === v.name && w.start === v.start)) L.vac.push({ ...v, id: uid() });
-for (const e of x.events || []) if (!L.events.some(w => w.name === e.name && w.date === e.date)) L.events.push({ ...e, id: uid() });
+for (const e of x.events || []) { const w = L.events.find(w => w.name === e.name && w.date === e.date); if (!w) L.events.push({ ...e, id: uid() }); else if (e.pl && !w.pl) w.pl = e.pl; }
 const fix = r => { r = JSON.parse(JSON.stringify(r)); r.d = (r.d || []).map(i => M.it[i] || i);
 if (r.bk) for (const b of r.bk) { if (b.it) b.it = M.it[b.it] || b.it; if (b.set) b.set = M.set[b.set] || b.set; }
 if (r.p) r.p = r.p.map(a => a && M.ac[a] || a); return r; };
@@ -2041,7 +2069,7 @@ const [A, B] = (f.u || 0) > (m.u || 0) ? [f, m] : [m, f], r = {};
 for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) r[k] = A[k] != null && A[k] !== '' ? A[k] : B[k];
 r.d = [...new Set([...(m.d || []), ...f.d])];
 const bk = [...(A.bk || [])]; for (const b of B.bk || []) if (!bk.some(c => c.id === b.id || (b.it && c.it === b.it))) bk.push(b);
-if (bk.length) r.bk = bk; r.u = Math.max(f.u || 0, m.u || 0); L.log[d] = r; }
+if (bk.length) r.bk = bk; const pl = [...new Set([...(A.pl || []), ...(B.pl || [])])]; if (pl.length) r.pl = pl; r.u = Math.max(f.u || 0, m.u || 0); L.log[d] = r; }
 for (const d in x.hm || {}) { const t = L.hm[d] || (L.hm[d] = {}); for (const id in x.hm[d]) { const k = M.hab[id] || id; if (!t[k]) t[k] = x.hm[d][id]; } }
 for (const w in x.hrv || {}) if (!L.hrv[w]) L.hrv[w] = x.hrv[w];
 if (x.deco) { L.deco = L.deco || {}; for (const d in x.deco) if (L.deco[d] == null) L.deco[d] = x.deco[d]; }
@@ -2246,6 +2274,10 @@ mdx: () => { const s = document.querySelector('.fdask').dataset.d, x = rec(s), o
 fdok: () => { closeAsk(); if (DAY) showDay(DAY); },
 evedit: el => showEv(el.dataset.i, null, DAY ? 'day' : 'set'),
 evnew: () => showEv(null, DAY, 'day'),
+plnew: () => showPl(-1),
+pledit: el => showPl(+el.dataset.i),
+plok: () => plOk(),
+pldel: () => { const s = DAY, old = plOf(s).slice(), L = old.slice(); L.splice(PLI, 1); closeAsk(); plPut(s, L); SND.tick(); undoToast('장소를 지웠어요', () => plPut(s, old)); },
 evmulti: () => { const e = EVD; if (e.rp) return; e.multi = !e.multi; if (e.multi && !(e.end > e.date)) e.end = addDays(e.date, 1); SND.tick(); evDraw(); },
 evtm: () => { const e = EVD; e.tm = !e.tm; if (e.tm && !e.t0) e.t0 = '09:00'; SND.tick(); evDraw(); },
 evrp: el => { const e = EVD; e.rp = el.dataset.k; if (e.rp) e.multi = false; if (e.rp === 'y') e.date = YR0 + e.date.slice(4); SND.tick(); evDraw(); },
@@ -2258,7 +2290,7 @@ undoToast(`${dayLabel(d, 1)}만 뺐어요`, () => { delete e0.skip[d]; if (!Obje
 evunskip: () => { const e0 = S.events.find(y => y.id === EVD.id); if (!e0) return; delete e0.skip; delete EVD.skip; save(); render(); SND.tap(); evDraw(); toast('빠진 날을 다시 넣었어요'); },
 evdel: () => { const e = EVD, k = S.events.findIndex(y => y.id === e.id); if (k < 0) return; const [x] = S.events.splice(k, 1); EVD = null; save(); render(); evBack(e.back);
 undoToast(`「${x.name}」 지웠어요`, () => { S.events.splice(k, 0, x); save(); render(); if (e.back === 'day' && DAY) showDay(DAY); else if (e.back === 'set') reopen(); }); },
-evics: () => { const e = EVD; if (e.trip) { if (!(e.dest || '').trim()) return toast('어디로 가는지 써 주세요'); e.name = tripName(e.dest); e.multi = true; } const name = (e.name || '').trim(); if (!name) return toast('이름을 써 주세요'); const x = { id: e.id, name, date: e.date }; if (e.multi && e.end > e.date && !e.rp) x.end = e.end; if (e.tm) x.t0 = e.t0; if (e.rp === 'y') x.yr = true; else if (e.rp) x.rp = e.rp; icsOut([x], name); },
+evics: () => { const e = EVD; if (e.trip) { if (!(e.dest || '').trim()) return toast('어디로 가는지 써 주세요'); e.name = tripName(e.dest); e.multi = true; } const name = (e.name || '').trim(); if (!name) return toast('이름을 써 주세요'); const x = { id: e.id, name, date: e.date }; if (e.multi && e.end > e.date && !e.rp) x.end = e.end; if (e.tm) x.t0 = e.t0; if ((e.pl || '').trim()) x.pl = e.pl.trim(); if (e.rp === 'y') x.yr = true; else if (e.rp) x.rp = e.rp; icsOut([x], name); },
 icsall: () => icsOut(S.events.filter(e => evRep(e) || evEnd(e) >= today()), '곰캘린더_일정'),
 evold: () => { EVOLD = !EVOLD; reopen(); },
 optog: () => { S.oplan = S.oplan === false; save(); reopen(); },
